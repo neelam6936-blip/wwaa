@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>PP Capture Admin</title>
+  <style>
+    body{font-family:monospace;background:#0d1117;color:#c9d1d9;padding:20px}
+    table{border-collapse:collapse;width:100%}
+    th,td{border:1px solid #30363d;padding:8px;text-align:left}
+    th{background:#161b22}
+    pre{background:#161b22;padding:10px;overflow:auto;max-height:300px}
+    .btn{background:#238636;color:#fff;border:0;padding:6px 12px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <h1>PayPal Capture Panel — wwaa8800.cc</h1>
+  <button class="btn" onclick="load()">Refresh</button>
+  <div id="list"></div>
+  <script>
+    async function load(){
+      const r = await fetch('/adminapi/list');
+      const data = await r.json();
+      let html = '<table><tr><th>ID</th><th>Time</th><th>Type</th><th>IP</th><th>Preview</th><th></th></tr>';
+      data.reverse().forEach(e=>{
+        html += `<tr>
+          <td>${e.id}</td>
+          <td>${e.ts}</td>
+          <td>${e.type}</td>
+          <td>${e.ip}</td>
+          <td><pre>${JSON.stringify(e.cookies||e.body||{},null,0).slice(0,200)}</pre></td>
+          <td><button class="btn" onclick="view('${e.id}')">View</button></td>
+        </tr>`;
+      });
+      html += '</table>';
+      document.getElementById('list').innerHTML = html;
+    }
+    async function view(id){
+      const r = await fetch('/adminapi/get/'+id);
+      const d = await r.json();
+      alert(JSON.stringify(d,null,2));
+    }
+    load();
+    setInterval(load, 10000);
+  </script>
+</body>
+</html>
